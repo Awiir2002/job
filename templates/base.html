@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Job Portal{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#00796b', // Teal
+                        secondary: '#26a69a', // Medium Teal
+                        success: '#80cbc4', // Light Teal
+                        warning: '#ffb74d', // Orange
+                        danger: '#e57373', // Red
+                        dark: '#004d40', // Dark Teal
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .gradient-bg {
+                @apply bg-gradient-to-r from-dark to-primary;
+            }
+            .gradient-text {
+                @apply text-transparent bg-clip-text bg-gradient-to-r from-dark to-primary;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="flex flex-col min-h-screen bg-teal-50 font-sans text-gray-700">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex">
+                    <a class="flex items-center py-5 px-2 text-white font-bold text-xl" href="{% url 'home' %}">
+                        <i class="fas fa-briefcase mr-2"></i>Smart Job Portal
+                    </a>
+                    <div class="hidden md:flex items-center space-x-1 ml-10">
+                        <a class="py-2 px-4 text-white hover:bg-white/10 rounded font-medium transition duration-300" href="{% url 'home' %}">
+                            <i class="fas fa-home mr-1"></i>Home
+                        </a>
+                        <a class="py-2 px-4 text-white hover:bg-white/10 rounded font-medium transition duration-300" href="{% url 'jobs:list' %}">
+                            <i class="fas fa-search mr-1"></i>Jobs
+                        </a>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    {% if user.is_authenticated %}
+                        <div class="relative dropdown">
+                            <button class="py-2 px-4 text-white hover:bg-white/10 rounded font-medium transition duration-300 flex items-center dropdown-toggle">
+                                <i class="fas fa-user-circle mr-1"></i>{{ user.username }}
+                                <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                            </button>
+                            <div class="absolute hidden dropdown-menu right-0 mt-2 w-48 bg-white shadow-lg rounded-md overflow-hidden z-10">
+                                {% if user.is_employer %}
+                                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" href="{% url 'dashboard:employer' %}">
+                                        <i class="fas fa-building mr-1"></i>Employer Dashboard
+                                    </a>
+                                {% elif user.is_seeker %}
+                                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" href="{% url 'dashboard:seeker' %}">
+                                        <i class="fas fa-user-tie mr-1"></i>Job Seeker Dashboard
+                                    </a>
+                                {% endif %}
+                                <div class="border-t border-gray-200"></div>
+                                <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" href="{% url 'accounts:logout' %}">
+                                    <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a class="py-2 px-4 text-white hover:bg-white/10 rounded font-medium transition duration-300" href="{% url 'accounts:login' %}">
+                            <i class="fas fa-sign-in-alt mr-1"></i>Login
+                        </a>
+                        <a class="py-2 px-4 bg-white text-primary hover:bg-gray-100 rounded font-medium transition duration-300" href="{% url 'accounts:register' %}">
+                            <i class="fas fa-user-plus mr-1"></i>Register
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="mobile-menu-button text-white focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div class="mobile-menu hidden md:hidden">
+            <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'home' %}">
+                <i class="fas fa-home mr-1"></i>Home
+            </a>
+            <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'jobs:list' %}">
+                <i class="fas fa-search mr-1"></i>Jobs
+            </a>
+            {% if user.is_authenticated %}
+                {% if user.is_employer %}
+                    <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'dashboard:employer' %}">
+                        <i class="fas fa-building mr-1"></i>Employer Dashboard
+                    </a>
+                {% elif user.is_seeker %}
+                    <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'dashboard:seeker' %}">
+                        <i class="fas fa-user-tie mr-1"></i>Job Seeker Dashboard
+                    </a>
+                {% endif %}
+                <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'accounts:logout' %}">
+                    <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                </a>
+            {% else %}
+                <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'accounts:login' %}">
+                    <i class="fas fa-sign-in-alt mr-1"></i>Login
+                </a>
+                <a class="block py-2 px-4 text-white hover:bg-white/10" href="{% url 'accounts:register' %}">
+                    <i class="fas fa-user-plus mr-1"></i>Register
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mx-auto px-4 mt-4">
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    <div class="bg-success/10 border-l-4 border-success text-success p-4 mb-4 rounded shadow" role="alert">
+                {% elif message.tags == 'error' %}
+                    <div class="bg-danger/10 border-l-4 border-danger text-danger p-4 mb-4 rounded shadow" role="alert">
+                {% elif message.tags == 'warning' %}
+                    <div class="bg-warning/10 border-l-4 border-warning text-warning p-4 mb-4 rounded shadow" role="alert">
+                {% else %}
+                    <div class="bg-primary/10 border-l-4 border-primary text-primary p-4 mb-4 rounded shadow" role="alert">
+                {% endif %}
+                    <div class="flex">
+                        <div class="flex-grow">{{ message }}</div>
+                        <button type="button" class="close-alert text-gray-500 hover:text-gray-800">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8 flex-grow">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-8 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Smart Job Portal</h5>
+                    <p class="text-white/70">Find your dream job or hire the best talent</p>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Quick Links</h5>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'home' %}" class="text-white/70 hover:text-white transition">Home</a></li>
+                        <li><a href="{% url 'jobs:list' %}" class="text-white/70 hover:text-white transition">Jobs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Connect</h5>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-white hover:text-white/80 transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white hover:text-white/80 transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white hover:text-white/80 transition"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-white/20 my-6">
+            <p class="text-white/70 text-center">&copy; {% now "Y" %} Smart Job Portal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuButton = document.querySelector('.mobile-menu-button');
+            const mobileMenu = document.querySelector('.mobile-menu');
+            
+            if (menuButton && mobileMenu) {
+                menuButton.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            
+            // Profile dropdown toggle
+            const dropdownToggle = document.querySelector('.dropdown-toggle');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            
+            if (dropdownToggle && dropdownMenu) {
+                // Toggle dropdown on click
+                dropdownToggle.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent event from bubbling up
+                    dropdownMenu.classList.toggle('hidden');
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!dropdownToggle.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                        dropdownMenu.classList.add('hidden');
+                    }
+                });
+                
+                // Prevent dropdown from closing when clicking inside it
+                dropdownMenu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+            
+            // Close alerts
+            document.querySelectorAll('.close-alert').forEach(button => {
+                button.addEventListener('click', function() {
+                    const alert = this.closest('[role="alert"]');
+                    alert.style.opacity = '0';
+                    alert.style.transition = 'opacity 300ms';
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 300);
+                });
+            });
+            
+            // Animate elements when they come into view
+            const animateElements = document.querySelectorAll('.animate-on-scroll');
+            
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('animate-fade-in');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                animateElements.forEach(element => {
+                    observer.observe(element);
+                });
+            } else {
+                // Fallback for browsers that don't support IntersectionObserver
+                animateElements.forEach(element => {
+                    element.classList.add('animate-fade-in');
+                });
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

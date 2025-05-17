@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Smart Job Portal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="text-center mb-16">
+    <h1 class="text-4xl md:text-5xl font-bold mb-4 gradient-text">Find Your Dream Career</h1>
+    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">Connecting top talent with innovative companies worldwide</p>
+    <div class="flex flex-wrap justify-center gap-4">
+        <a href="{% url 'jobs:list' %}" class="gradient-bg text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1 font-semibold">
+            <i class="fas fa-search mr-2"></i>Browse Jobs
+        </a>
+        {% if user.is_authenticated and user.is_employer %}
+            {% if user.email_verified %}
+                <a href="{% url 'jobs:create' %}" class="bg-success text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1 font-semibold">
+                    <i class="fas fa-plus-circle mr-2"></i>Post a Job
+                </a>
+            {% else %}
+                <a href="{% url 'dashboard:employer' %}" class="bg-warning text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1 font-semibold">
+                    <i class="fas fa-exclamation-circle mr-2"></i>Verify Email to Post
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'accounts:register' %}?type=employer" class="bg-success text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1 font-semibold">
+                <i class="fas fa-building mr-2"></i>Join as Employer
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+    <div class="animate-on-scroll">
+        <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 h-full overflow-hidden transform hover:-translate-y-2">
+            <div class="p-6 text-center">
+                <div class="mb-4 text-primary">
+                    <i class="fas fa-user-tie text-5xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-gray-800">For Job Seekers</h3>
+                <p class="text-gray-600 mb-6">Access thousands of opportunities from top companies. Create your profile and get discovered by employers.</p>
+                <a href="{% url 'jobs:list' %}" class="inline-block border-2 border-primary text-primary hover:bg-primary hover:text-white font-medium rounded-lg px-4 py-2 transition duration-300">
+                    Find Jobs
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="animate-on-scroll">
+        <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 h-full overflow-hidden transform hover:-translate-y-2">
+            <div class="p-6 text-center">
+                <div class="mb-4 text-success">
+                    <i class="fas fa-building text-5xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-gray-800">For Employers</h3>
+                <p class="text-gray-600 mb-6">Post job openings and access our database of qualified candidates. Streamline your hiring process.</p>
+                {% if user.is_authenticated and user.is_employer %}
+                    <a href="{% url 'jobs:create' %}" class="inline-block border-2 border-success text-success hover:bg-success hover:text-white font-medium rounded-lg px-4 py-2 transition duration-300">
+                        Post Job
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:register' %}?type=employer" class="inline-block border-2 border-success text-success hover:bg-success hover:text-white font-medium rounded-lg px-4 py-2 transition duration-300">
+                        Register Now
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="animate-on-scroll">
+        <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 h-full overflow-hidden transform hover:-translate-y-2">
+            <div class="p-6 text-center">
+                <div class="mb-4 text-warning">
+                    <i class="fas fa-rocket text-5xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-gray-800">Smart Matching</h3>
+                <p class="text-gray-600 mb-6">Our AI-powered platform matches the right candidates with the right opportunities for better outcomes.</p>
+                <a href="#how-it-works" class="inline-block border-2 border-warning text-warning hover:bg-warning hover:text-white font-medium rounded-lg px-4 py-2 transition duration-300">
+                    Learn More
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div id="how-it-works" class="mb-12">
+    <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold mb-4 text-gray-800">How It Works</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">Our streamlined process makes job hunting and recruiting simple</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="animate-on-scroll">
+            <div class="bg-white p-8 rounded-xl shadow-md text-center hover:shadow-lg transition duration-300 transform hover:scale-105">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-6">
+                    <i class="fas fa-user-plus text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-gray-800">1. Create Your Profile</h3>
+                <p class="text-gray-600">Sign up as a job seeker or employer in minutes. Add your skills, resume, or company details.</p>
+            </div>
+        </div>
+        
+        <div class="animate-on-scroll">
+            <div class="bg-white p-8 rounded-xl shadow-md text-center hover:shadow-lg transition duration-300 transform hover:scale-105">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-success/10 text-success mb-6">
+                    <i class="fas fa-search text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-gray-800">2. Explore Opportunities</h3>
+                <p class="text-gray-600">Browse through jobs that match your profile or post openings to attract talent.</p>
+            </div>
+        </div>
+        
+        <div class="animate-on-scroll">
+            <div class="bg-white p-8 rounded-xl shadow-md text-center hover:shadow-lg transition duration-300 transform hover:scale-105">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-warning/10 text-warning mb-6">
+                    <i class="fas fa-handshake text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-gray-800">3. Connect and Succeed</h3>
+                <p class="text-gray-600">Apply to positions that interest you or review applicants for your posted jobs.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Testimonials or Stats Section -->
+<div class="bg-teal-100 py-12 px-4 rounded-2xl shadow-inner mb-16">
+    <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold mb-4 text-gray-800">Why People Love Us</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">Join thousands of satisfied users who have found their perfect match</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-6xl mx-auto">
+        <div class="text-center">
+            <div class="text-4xl font-bold text-primary mb-2">5,000+</div>
+            <p class="text-gray-600">Jobs Posted</p>
+        </div>
+        <div class="text-center">
+            <div class="text-4xl font-bold text-success mb-2">10,000+</div>
+            <p class="text-gray-600">Active Users</p>
+        </div>
+        <div class="text-center">
+            <div class="text-4xl font-bold text-warning mb-2">3,500+</div>
+            <p class="text-gray-600">Companies</p>
+        </div>
+        <div class="text-center">
+            <div class="text-4xl font-bold text-secondary mb-2">85%</div>
+            <p class="text-gray-600">Success Rate</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add animation classes to elements
+    document.addEventListener('DOMContentLoaded', function() {
+        const animateElements = document.querySelectorAll('.animate-on-scroll');
+        
+        if (animateElements.length > 0) {
+            animateElements.forEach((element, index) => {
+                // Add styles for initial state
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = `opacity 0.6s ease, transform 0.6s ease`;
+                element.style.transitionDelay = `${index * 0.1}s`;
+            });
+            
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            // Add styles for visible state
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                animateElements.forEach(element => {
+                    observer.observe(element);
+                });
+            } else {
+                // Fallback for browsers that don't support IntersectionObserver
+                animateElements.forEach(element => {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                });
+            }
+        }
+    });
+</script>
+{% endblock %} 

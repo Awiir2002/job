@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Jobs - Smart Job Portal{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-center mb-8">
+    <div class="mb-4 md:mb-0">
+        <h2 class="text-3xl font-bold text-gray-800">Job Listings</h2>
+    </div>
+    {% if user.is_authenticated and user.is_employer %}
+        {% if user.email_verified %}
+        <div>
+            <a href="{% url 'jobs:create' %}" class="bg-success text-white px-4 py-2 rounded-lg hover:shadow-lg transition duration-300 inline-flex items-center">
+                <i class="fas fa-plus-circle mr-2"></i>Post a New Job
+            </a>
+        </div>
+        {% else %}
+        <div>
+            <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-2 rounded-lg flex items-center">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span>Email not verified</span>
+                <a href="{% url 'accounts:resend_verification' %}" class="ml-3 underline hover:text-primary">Resend verification</a>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<!-- Search Form -->
+<div class="bg-white rounded-xl shadow-md mb-8">
+    <div class="p-6">
+        <form method="get" class="space-y-4">
+            <!-- Basic Search Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="col-span-2">
+                    <input type="text" name="query" placeholder="Search jobs by title or keywords" 
+                           class="w-full px-4 py-2 border rounded-lg" 
+                           value="{{ search_form.query.value|default:'' }}">
+                </div>
+                <div>
+                    <input type="text" name="location" placeholder="Location" 
+                           class="w-full px-4 py-2 border rounded-lg"
+                           value="{{ search_form.location.value|default:'' }}">
+                </div>
+            </div>
+            
+            <!-- Advanced Filters Toggle -->
+            <div class="mt-2">
+                <button type="button" id="toggleFilters" class="text-primary hover:text-primary-dark flex items-center space-x-1">
+                    <span>Advanced Filters</span>
+                    <i class="fas fa-chevron-down" id="filterIcon"></i>
+                </button>
+            </div>
+            
+            <!-- Advanced Filters Section -->
+            <div id="advancedFilters" class="hidden mt-4 p-4 bg-gray-50 rounded-lg">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Salary Range -->
+                    <div>
+                        <h4 class="text-sm font-semibold mb-2">Salary Range</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <input type="number" name="min_salary" placeholder="Min salary" 
+                                       min="0" class="w-full px-4 py-2 border rounded-lg"
+                                       value="{{ search_form.min_salary.value|default:'' }}">
+                            </div>
+                            <div>
+                                <input type="number" name="max_salary" placeholder="Max salary" 
+                                       min="0" class="w-full px-4 py-2 border rounded-lg"
+                                       value="{{ search_form.max_salary.value|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Date Posted -->
+                    <div>
+                        <h4 class="text-sm font-semibold mb-2">Date Posted</h4>
+                        <select name="date_posted" class="w-full px-4 py-2 border rounded-lg">
+                            <option value="" {% if not search_form.date_posted.value %}selected{% endif %}>Any time</option>
+                            <option value="1" {% if search_form.date_posted.value == '1' %}selected{% endif %}>Last 24 hours</option>
+                            <option value="7" {% if search_form.date_posted.value == '7' %}selected{% endif %}>Last week</option>
+                            <option value="30" {% if search_form.date_posted.value == '30' %}selected{% endif %}>Last month</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Job Status (only visible to employers and admin) -->
+                    {% if user.is_authenticated and user.is_staff or user.is_employer %}
+                    <div>
+                        <h4 class="text-sm font-semibold mb-2">Job Status</h4>
+                        <select name="status" class="w-full px-4 py-2 border rounded-lg">
+                            <option value="" {% if not search_form.status.value %}selected{% endif %}>Any status</option>
+                            <option value="approved" {% if search_form.status.value == 'approved' %}selected{% endif %}>Approved</option>
+                            <option value="pending" {% if search_form.status.value == 'pending' %}selected{% endif %}>Pending Approval</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="flex justify-between items-center">
+                <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-lg hover:shadow-lg transition duration-300">
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+                {% if request.GET %}
+                <a href="{% url 'jobs:list' %}" class="text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-times mr-1"></i>Clear all filters
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Applied Filters Summary -->
+{% if filter_summary %}
+    <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-3 rounded-md mb-6">
+        <div class="flex flex-wrap items-center">
+            <span class="font-semibold mr-2">Filters applied:</span>
+            {% for filter in filter_summary %}
+                <span class="bg-white border border-blue-300 text-blue-700 rounded-full px-3 py-1 text-sm mr-2 mb-1">{{ filter }}</span>
+            {% endfor %}
+            <a href="{% url 'jobs:list' %}" class="text-blue-700 hover:text-blue-900 ml-auto">
+                <i class="fas fa-times-circle"></i> Clear all
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<div>
+    {% if jobs %}
+        <div class="space-y-6">
+            {% for job in jobs %}
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden border-l-4 border-primary animate-on-scroll">
+                    <div class="p-6">
+                        <div class="flex flex-col md:flex-row justify-between md:items-center mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">
+                                <a href="{% url 'jobs:detail' job.id %}" class="hover:text-primary transition">{{ job.title }}</a>
+                            </h3>
+                            <span class="text-sm text-gray-500 mt-1 md:mt-0">Posted {{ job.created_at|timesince }} ago</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-3 flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2 text-gray-500"></i>{{ job.location }}
+                            <span class="mx-2">|</span>
+                            <i class="fas fa-money-bill-wave mr-2 text-gray-500"></i>${{ job.salary|floatformat:0|intcomma }}/year
+                            
+                            <!-- Show status for employers and admins -->
+                            {% if user.is_authenticated and user.is_staff or user.is_employer %}
+                                <span class="mx-2">|</span>
+                                <span class="inline-flex items-center">
+                                    <i class="fas fa-check-circle mr-1 {% if job.status == 'approved' %}text-success{% elif job.status == 'pending' %}text-warning{% else %}text-gray-500{% endif %}"></i>
+                                    {{ job.get_status_display }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-gray-700 mb-4">{{ job.description|truncatewords:30 }}</p>
+                        <div class="flex flex-col md:flex-row justify-between md:items-center">
+                            <a href="{% url 'jobs:detail' job.id %}" class="gradient-bg text-white px-4 py-2 rounded-lg hover:shadow-lg transition duration-300 inline-flex items-center justify-center mb-3 md:mb-0">
+                                <i class="fas fa-eye mr-2"></i>View Details
+                            </a>
+                            <span class="text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-user mr-1"></i>Posted by: {{ job.employer.username }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            
+            {% if is_paginated %}
+                <div class="mt-8">
+                    <nav class="flex justify-center">
+                        <ul class="flex space-x-1">
+                            {% if page_obj.has_previous %}
+                                <li>
+                                    <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 bg-white text-gray-600 rounded-md border hover:bg-gray-50 transition">
+                                        <span>&laquo;&laquo;</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 bg-white text-gray-600 rounded-md border hover:bg-gray-50 transition">
+                                        <span>&laquo;</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li>
+                                    <span class="px-3 py-2 bg-gray-100 text-gray-400 rounded-md border cursor-not-allowed">&laquo;</span>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li>
+                                        <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 gradient-bg text-white rounded-md border border-primary">{{ num }}</a>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li>
+                                        <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 bg-white text-gray-600 rounded-md border hover:bg-gray-50 transition">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                                <li>
+                                    <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 bg-white text-gray-600 rounded-md border hover:bg-gray-50 transition">
+                                        <span>&raquo;</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 bg-white text-gray-600 rounded-md border hover:bg-gray-50 transition">
+                                        <span>&raquo;&raquo;</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li>
+                                    <span class="px-3 py-2 bg-gray-100 text-gray-400 rounded-md border cursor-not-allowed">&raquo;</span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="bg-teal-50 border-l-4 border-primary text-dark p-4 rounded-md">
+            <p>No jobs available with the current filter settings. Try adjusting your filters or check back later.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButton = document.getElementById('toggleFilters');
+        const filterIcon = document.getElementById('filterIcon');
+        const advancedFilters = document.getElementById('advancedFilters');
+        
+        // Show advanced filters initially if any are applied
+        const hasAdvancedFilters = {% if search_form.min_salary.value or search_form.max_salary.value or search_form.date_posted.value or search_form.status.value %}true{% else %}false{% endif %};
+        
+        if (hasAdvancedFilters) {
+            advancedFilters.classList.remove('hidden');
+            filterIcon.classList.remove('fa-chevron-down');
+            filterIcon.classList.add('fa-chevron-up');
+        }
+        
+        toggleButton.addEventListener('click', function() {
+            advancedFilters.classList.toggle('hidden');
+            filterIcon.classList.toggle('fa-chevron-down');
+            filterIcon.classList.toggle('fa-chevron-up');
+        });
+    });
+</script>
+{% endblock %} 

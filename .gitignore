@@ -1,0 +1,19 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+media
+
+# Virtual Environment
+venv/
+env/
+
+# Local Settings
+.env
+smart_job_portal/settings_local.py
+
+# IDE
+.idea/
+.vscode/ 

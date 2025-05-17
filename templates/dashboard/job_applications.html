@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Applications for {{ job.title }} - Smart Job Portal{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-start mb-8">
+    <div class="mb-4 md:mb-0">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Applications for: {{ job.title }}</h2>
+        <p class="text-gray-600">Manage applications for this job posting.</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:employer' %}" class="border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg transition duration-300 inline-flex items-center">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="gradient-bg px-6 py-4">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-bold text-white">All Applications</h3>
+            <span class="bg-white text-primary px-3 py-1 rounded-full text-sm font-semibold">{{ applications.count }} Total</span>
+        </div>
+    </div>
+    <div>
+        {% if applications %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicant</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Resume</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for application in applications %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">{{ application.applicant.username }}</h4>
+                                        <p class="text-sm text-gray-500">{{ application.applicant.email }}</p>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="space-x-2">
+                                        <a href="{{ application.resume.url }}" download class="border border-gray-300 text-gray-700 hover:bg-gray-100 px-3 py-1 rounded text-sm transition duration-200 inline-flex items-center">
+                                            <i class="fas fa-download mr-1"></i>Download
+                                        </a>
+                                        <a href="{% url 'jobs:resume_preview' application.id %}" class="border border-primary text-primary hover:bg-primary hover:text-white px-3 py-1 rounded text-sm transition duration-200 inline-flex items-center">
+                                            <i class="fas fa-eye mr-1"></i>Preview
+                                        </a>
+                                        {% if ".pdf" in application.resume.url|lower %}
+                                        <a href="{% url 'jobs:serve_pdf' application.id %}" target="_blank" class="border border-success text-success hover:bg-success hover:text-white px-3 py-1 rounded text-sm transition duration-200 inline-flex items-center">
+                                            <i class="fas fa-file-pdf mr-1"></i>Direct PDF
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">
+                                    {{ application.applied_at|date:"M d, Y" }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-block px-2 py-1 rounded-full text-xs font-semibold
+                                        {% if application.status == 'accepted' %}
+                                            bg-success/20 text-success
+                                        {% elif application.status == 'rejected' %}
+                                            bg-danger/20 text-danger
+                                        {% elif application.status == 'under_review' %}
+                                            bg-warning/20 text-warning
+                                        {% else %}
+                                            bg-gray-200 text-gray-700
+                                        {% endif %}
+                                    ">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="relative dropdown">
+                                        <button class="border border-primary text-primary hover:bg-primary hover:text-white px-3 py-1 rounded text-sm transition duration-200 inline-flex items-center dropdown-toggle-app" id="dropdownButton{{ application.id }}">
+                                            <i class="fas fa-edit mr-1"></i>Update Status
+                                            <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                                        </button>
+                                        <div class="absolute hidden dropdown-menu-app right-0 mt-1 w-40 bg-white shadow-lg rounded-md overflow-hidden z-10" id="dropdownMenu{{ application.id }}">
+                                            <a href="{% url 'dashboard:update_application_status' application.id 'pending' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pending</a>
+                                            <a href="{% url 'dashboard:update_application_status' application.id 'under_review' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Under Review</a>
+                                            <a href="{% url 'dashboard:update_application_status' application.id 'accepted' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Accepted</a>
+                                            <a href="{% url 'dashboard:update_application_status' application.id 'rejected' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Rejected</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-700 p-4 m-6 rounded-md">
+                <p>No applications have been received for this job yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle dropdown toggles for application status
+        document.querySelectorAll('.dropdown-toggle-app').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.id.replace('dropdownButton', '');
+                const menu = document.getElementById('dropdownMenu' + id);
+                
+                // Close all other dropdowns
+                document.querySelectorAll('.dropdown-menu-app').forEach(dropdown => {
+                    if (dropdown.id !== 'dropdownMenu' + id) {
+                        dropdown.classList.add('hidden');
+                    }
+                });
+                
+                // Toggle current dropdown
+                menu.classList.toggle('hidden');
+            });
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.dropdown-menu-app').forEach(dropdown => {
+                dropdown.classList.add('hidden');
+            });
+        });
+    });
+</script>
+{% endblock %} 

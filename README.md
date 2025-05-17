@@ -1,9 +1,35 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/xhu30z76)
 
-### **Project Title: Smart Job Portal**
+# Smart Job Portal
 
-**Overview:**  
-Create a Smart Job Portal where users can sign up as **Job Seekers** or **Employers**. Employers can post jobs, manage them, and view applications. Job Seekers can view jobs, apply, and track their applications. Admins can oversee everything.
+A Django-based Job Portal web application where users can register as either Job Seekers or Employers. 
+
+## Features
+
+- Multi-user roles (Employers and Job Seekers)
+- Job posting and management by Employers
+- Job application with resume uploads for Job Seekers
+- User authentication with email verification
+- Separate dashboards for different user roles
+
+## Setup Instructions
+
+1. Clone the repository
+2. Create a virtual environment: `python -m venv venv`
+3. Activate the virtual environment:
+   - Windows: `venv\Scripts\activate`
+   - Unix/MacOS: `source venv/bin/activate`
+4. Install requirements: `pip install -r requirements.txt`
+5. Run migrations: `python manage.py migrate`
+6. Create superuser: `python manage.py createsuperuser`
+7. Run the server: `python manage.py runserver`
+
+## Project Structure
+
+- `accounts`: User authentication and management
+- `jobs`: Job listing and application management
+- `dashboard`: User-specific dashboards
+- `core`: Reusable utilities
 
 ---
 
@@ -20,7 +46,7 @@ Create a Smart Job Portal where users can sign up as **Job Seekers** or **Employ
 #### **2. Users and Authentication**
 - Custom `User` model with role: `is_employer`, `is_seeker`
 - Login, logout, registration, password reset via email
-- Email verification on signup using Django’s email system
+- Email verification on signup using Django's email system
 
 ---
 
